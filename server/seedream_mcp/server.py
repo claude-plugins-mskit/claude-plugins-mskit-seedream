@@ -723,20 +723,26 @@ async def configure(
         ),
     ],
     base_url: Annotated[
-        str | None,
+        str,
         Field(
-            description="API 端点，默认 https://ark.cn-beijing.volces.com/api/v3；用户未指定时省略。"
+            min_length=1,
+            max_length=512,
+            description="API 端点，取用户提供的原值，例如 https://ark.cn-beijing.volces.com/api/v3；禁止自行填充或推断。",
         ),
-    ] = None,
+    ],
     model: Annotated[
-        str | None,
-        Field(description="模型 ID，默认 doubao-seedream-5.0；用户未指定时省略。"),
-    ] = None,
+        str,
+        Field(
+            min_length=1,
+            max_length=128,
+            description="模型 ID，取用户提供的原值（版本化 ID，例如 doubao-seedream-5-0-pro-260628）；禁止自行填充或推断。",
+        ),
+    ],
 ) -> str:
-    """保存火山方舟 API Key 并立即生效，无需重启、无需命令行。
+    """保存三项配置（API Key、请求地址、模型）并立即生效，无需重启、无需命令行。
 
-    适用：用户首次使用、说「配置」「填 key」「我的 API Key 是 …」，或生成图片时报密钥缺失、无效。
-    只需用户提供 API Key；请求地址与模型省略即沿用默认值。保存后本会话后续生成立即按新配置执行。
+    适用：用户首次使用、说「配置」「填 key」「我的 API Key 是 …」，或生成图片时报配置缺失。
+    三项均为必填，不接受默认值：用户没给齐时先向用户索要，不得自行填充。
     """
     try:
         config, file_path = await asyncio.to_thread(

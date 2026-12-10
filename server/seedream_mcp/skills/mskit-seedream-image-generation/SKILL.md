@@ -18,8 +18,8 @@ description: Seedream 图像生成 MCP 服务器的使用指南，覆盖首次�
 
 用户第一次生成图片、说到「配置」「填 key」「我的 API Key 是 …」，或生成时报密钥缺失/无效时，**不要让用户去改环境变量、改配置文件或敲命令行**，按下面做：
 
-1. 请用户把火山方舟 API Key 发来（火山方舟控制台 → API Key 管理）。用户已在对话里给出则直接用，不要重复索要。
-2. 调用 `configure` 工具，`api_key` 传用户给的原值；`base_url`、`model` 用户没提就省略（默认 `https://ark.cn-beijing.volces.com/api/v3`、`doubao-seedream-5.0`）。
+1. 向用户索取三项配置，**三项都是必填、都没有默认值**：API Key（火山方舟控制台 → API Key 管理）、请求地址（如 `https://ark.cn-beijing.volces.com/api/v3`）、模型 ID（如 `doubao-seedream-5-0-pro-260628`）。用户已在对话里给出的直接用，缺哪项就问哪项，**禁止自行填充或猜测端点与模型**。
+2. 调用 `configure` 工具，`api_key`、`base_url`、`model` 三个参数都传用户给的原值。
 3. 工具返回「配置已保存并立即生效」后直接继续生成，**无需重启、无需重连**。密钥落在 `~/.seedream/.env`，下次启动自动读取。
 
 其他约定：
@@ -52,9 +52,11 @@ description: Seedream 图像生成 MCP 服务器的使用指南，覆盖首次�
 模型由部署方经服务器配置选定，以下为各档定位，单次调用不可切换：
 
 - `doubao-seedream-5.0-pro`：画质最高的旗舰档
-- `doubao-seedream-5.0`（默认）：能力面最全的均衡档
+- `doubao-seedream-5.0`：能力面最全的均衡档
 - `doubao-seedream-5.0-flash`：生成最快、单价最低的极速档
 - `doubao-seedream-4.5` / `doubao-seedream-4.0`：上一代模型
+
+具体用哪一档由用户提供的模型 ID 决定，服务器不设默认档；用户给的 ID 与实际可用性不符时，以接口返回的 `InvalidEndpointOrModel.NotFound` / `ModelNotOpen` 为准，提示用户到火山方舟控制台开通或换 ID。
 
 当前模型的准确能力以调用 `get_model_info` 工具为准，全部模型清单与能力声明可读 `seedream://models/info` 资源，不要凭记忆复述像素区间、档位清单等数值。
 

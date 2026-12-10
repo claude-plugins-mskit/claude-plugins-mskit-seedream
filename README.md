@@ -25,15 +25,17 @@ claude --plugin-dir /path/to/claude-plugins-mskit-seedream
 我的火山方舟 API Key 是 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 ```
 
-助手会调用 `configure` 工具把它写入 `~/.seedream/.env` 并立即生效，不需要重启、不需要命令行。之后想换 Key / 换模型，同样一句话即可覆盖；想看当前配置就问「当前 Seedream 配置是什么」，助手用 `get_config` 返回（Key 打码）。
+助手会调用 `configure` 工具把三项一起写入 `~/.seedream/.env` 并立即生效，不需要重启、不需要命令行。之后想换 Key / 换模型，同样一句话即可覆盖；想看当前配置就问「当前 Seedream 配置是什么」，助手用 `get_config` 返回（Key 打码）。
 
-仍想手工指定的，可在启用时填写这三项（也可留空）：
+会话内配置也要把三项给齐，**没有默认值**——助手不会自行填充端点或模型：
 
 | 配置项 | 说明 |
 | :- | :- |
-| 请求地址 | API 端点 `ARK_BASE_URL`，默认 `https://ark.cn-beijing.volces.com/api/v3`（可填至 `/images/generations` 的完整端点，两种写法均可），留空同默认 |
-| 火山方舟 API Key | 可留空，之后会话内配置；填写则明文存于插件配置 |
-| 图像模型 | 自由填写模型 ID，默认 `doubao-seedream-5.0`；可选 `doubao-seedream-5.0-pro` / `-flash` / `-lite` / `4.5` / `4.0`，留空同默认 |
+| 请求地址 | API 端点 `ARK_BASE_URL`，必填，如 `https://ark.cn-beijing.volces.com/api/v3`（可填至 `/images/generations` 的完整端点，两种写法均可） |
+| 火山方舟 API Key | 必填，明文存于插件配置或 `~/.seedream/.env` |
+| 图像模型 | 必填，自由填写版本化模型 ID，如 `doubao-seedream-5-0-pro-260628` |
+
+安装/启用时同样三项都要填，清单未设默认值；若某项没填，助手会在会话里向你索要，不会猜一个填上。
 
 图片、日志与配置文件统一保存在用户主目录下的 `.seedream`（如 `C:\Users\<用户名>\.seedream`），其中 `.env` 由 `configure` 工具维护。
 
@@ -92,7 +94,7 @@ pip install -e server/seedream_mcp
 
 ## Qoder 加载
 
-Qoder 兼容 Claude Code 插件，仓库只维护 `.claude-plugin/plugin.json` 单清单。打包产物 `mskit-seedream-4.3.0.zip`（内含 `mskit-seedream/` 根目录）可直接用于 Qoder 插件安装，安装后在插件配置中填入请求地址、API Key 与模型即可。
+Qoder 兼容 Claude Code 插件，仓库只维护 `.claude-plugin/plugin.json` 单清单。打包产物 `mskit-seedream-4.3.1.zip`（内含 `mskit-seedream/` 根目录）可直接用于 Qoder 插件安装，安装后在插件配置中填入请求地址、API Key 与模型即可。
 
 插件通道的 MCP 服务器名为 `mskit-mcp-seedream`（工具前缀 `mcp__mskit-mcp-seedream__`）。若改用 Qoder「MCP 连接器」手动配置（例如 `uvx seedream-image-mcp`），请为连接器另取名字，避免与插件通道同名：同名时两路启动会互相挤占，先失败的一路会连名字一起锁住，导致会话里两路都无法连接。
 

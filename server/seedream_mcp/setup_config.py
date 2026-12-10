@@ -91,29 +91,38 @@ def save_credentials(values: Mapping[str, str]) -> Path:
 
 def apply_credentials(
     api_key: str,
-    base_url: str | None = None,
-    model: str | None = None,
+    base_url: str,
+    model: str,
 ) -> tuple[SeedreamConfig, Path]:
-    """落盘凭证并重建活动配置，返回新配置与配置文件路径。
+    """落盘三项配置并重建活动配置，返回新配置与配置文件路径。
 
+    三项均为必填，不设默认值：任一为空即报错，由调用方向用户索要，不做静默填充。
     重建使用显式 overrides 而非重新读取文件，确保本次输入立即生效且不受进程内
     其它配置来源干扰；后续新建配置仍可从配置文件读到同一组值。
 
     Raises:
-        SeedreamConfigError: 密钥为空、落盘失败或新配置校验失败。
+        SeedreamConfigError: 任一项为空、落盘失败或新配置校验失败。
     """
     key = (api_key or "").strip()
+    endpoint = (base_url or "").strip()
+    model_id = (model or "").strip()
     if not key:
         raise SeedreamConfigError("API Key 不能为空")
+    if not endpoint:
+        raise SeedreamConfigError("请求地址不能为空，请提供 API 端点（如 https://ark.cn-beijing.volces.com/api/v3）")
+    if not model_id:
+        raise SeedreamConfigError("模型不能为空，请提供模型 ID（如 doubao-seedream-5-0-pro-260628）")
 
-    to_save: dict[str, str] = {API_KEY_ENV: key}
-    overrides: dict[str, object] = {"api_key": key}
-    if base_url is not None and base_url.strip():
-        to_save[BASE_URL_ENV] = base_url.strip()
-        overrides["base_url"] = base_url.strip()
-    if model is not None and model.strip():
-        to_save[MODEL_ENV] = model.strip()
-        overrides["model"] = model.strip()
+    to_save: dict[str, str] = {
+        API_KEY_ENV: key,
+        BASE_URL_ENV: endpoint,
+        MODEL_ENV: model_id,
+    }
+    overrides: dict[str, object] = {
+        "api_key": key,
+        "base_url": endpoint,
+        "model": model_id,
+    }
 
     path = save_credentials(to_save)
     config = build_config_from_sources(overrides=overrides)
