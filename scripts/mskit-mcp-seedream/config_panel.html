@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SeedreamKit</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --fg: #17191d;
+    --muted: #8b9099;
+    --line: #e8eaed;
+    --field: #dcdfe4;
+    --accent: #2563eb;
+    --accent-fg: #ffffff;
+    --ok: #16794a;
+    --err: #c0392b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17191d;
+      --fg: #eceef2;
+      --muted: #8d949f;
+      --line: #2c3037;
+      --field: #3a3f47;
+      --accent: #4c8dff;
+      --accent-fg: #10141a;
+      --ok: #6cc48f;
+      --err: #ff8f80;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 26px 24px 22px;
+    background: var(--bg);
+    color: var(--fg);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 640px; margin: 0 auto; }
+  .head { display: flex; align-items: baseline; gap: 12px; }
+  h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -.02em; }
+  .badge { font-size: 11px; color: var(--muted); }
+  .badge.ready { color: var(--ok); }
+  .lead { margin: 6px 0 22px; color: var(--muted); font-size: 12.5px; }
+  .row {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+    padding: 13px 0;
+    border-top: 1px solid var(--line);
+  }
+  .row:last-child { border-bottom: 1px solid var(--line); }
+  .meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  label { font-size: 13px; font-weight: 600; }
+  .key {
+    font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--muted);
+  }
+  input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--field);
+    border-radius: 0;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    font-size: 13px;
+  }
+  input::placeholder { color: var(--muted); opacity: .9; }
+  input:focus {
+    outline: none;
+    border-color: var(--fg);
+    box-shadow: inset 0 0 0 1px var(--fg);
+  }
+  .actions { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+  button {
+    min-width: 92px;
+    height: 38px;
+    padding: 0 18px;
+    border: 1px solid var(--accent);
+    border-radius: 0;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { opacity: .84; }
+  button[disabled] { opacity: .45; cursor: default; }
+  #status { margin: 0; font-size: 12.5px; min-height: 18px; color: var(--muted); overflow-wrap: anywhere; }
+  #status.ok { color: var(--ok); }
+  #status.err { color: var(--err); }
+  footer {
+    margin-top: 18px;
+    font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 480px) {
+    body { padding: 22px 16px 18px; }
+    .row { grid-template-columns: 1fr; gap: 8px; }
+    .meta { flex-direction: row; align-items: baseline; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <h1>SeedreamKit</h1>
+    <span class="badge" id="ready">待配置</span>
+  </div>
+  <p class="lead">配置请求地址、API Key 与模型 ID。留空不修改，保存后立即生效。</p>
+
+  <div class="row">
+    <div class="meta">
+      <label for="base_uri">请求地址</label>
+      <span class="key">base_uri</span>
+    </div>
+    <input id="base_uri" type="url" autocomplete="off" spellcheck="false"
+           placeholder="https://ark.cn-beijing.volces.com/api/v3">
+  </div>
+
+  <div class="row">
+    <div class="meta">
+      <label for="api_key">API Key</label>
+      <span class="key">api_key</span>
+    </div>
+    <input id="api_key" type="password" autocomplete="off" spellcheck="false"
+           placeholder="留空表示不修改">
+  </div>
+
+  <div class="row">
+    <div class="meta">
+      <label for="model_id">模型 ID</label>
+      <span class="key">model_id</span>
+    </div>
+    <input id="model_id" type="text" autocomplete="off" spellcheck="false"
+           placeholder="doubao-seedream-5-0-pro-260628">
+  </div>
+
+  <div class="actions">
+    <button id="save" type="button">保存</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </div>
+  <footer>配置文件 <span id="config-file">~/.mskit/.env</span></footer>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  var IN_APP = window.parent !== window;
+  var FIELDS = ["base_uri", "api_key", "model_id"];
+  var DEFAULTS = {
+    base_uri: "https://ark.cn-beijing.volces.com/api/v3",
+    api_key: "留空表示不修改",
+    model_id: "doubao-seedream-5-0-pro-260628"
+  };
+  var pending = new Map();
+  var nextId = 1;
+
+  function byId(id) { return document.getElementById(id); }
+  function setText(id, value) { byId(id).textContent = value == null ? "" : String(value); }
+
+  // 宿主可能不应答（不支持某个方法、或 iframe 被提前销毁），给每个请求加超时，
+  // 避免表单卡在「正在保存…」或当前值一直停在「读取中…」。
+  function request(method, params, timeoutMs) {
+    var id = nextId++;
+    return new Promise(function (resolve, reject) {
+      var timer = window.setTimeout(function () {
+        if (!pending.has(id)) return;
+        pending.delete(id);
+        reject(new Error("宿主未应答（超时）"));
+      }, timeoutMs == null ? 10000 : timeoutMs);
+      pending.set(id, {
+        resolve: function (value) { window.clearTimeout(timer); resolve(value); },
+        reject: function (error) { window.clearTimeout(timer); reject(error); }
+      });
+      window.parent.postMessage(
+        { jsonrpc: "2.0", id: id, method: method, params: params || {} }, "*"
+      );
+    });
+  }
+
+  function notify(method, params) {
+    window.parent.postMessage({ jsonrpc: "2.0", method: method, params: params || {} }, "*");
+  }
+
+  function applyHostContext(ctx) {
+    if (!ctx || typeof ctx !== "object") return;
+    if (ctx.theme) document.documentElement.style.colorScheme = ctx.theme;
+    var vars = ctx.styles && ctx.styles.variables;
+    if (vars && typeof vars === "object") {
+      Object.keys(vars).forEach(function (key) {
+        if (key.indexOf("--") === 0) {
+          document.documentElement.style.setProperty(key, vars[key]);
+        }
+      });
+    }
+  }
+
+  function placeholderFor(field, value) {
+    return value && value !== "未配置" ? "当前：" + value : DEFAULTS[field];
+  }
+
+  function fill(data) {
+    if (!data || typeof data !== "object") return;
+    if (typeof data.base_uri === "string") {
+      byId("base_uri").placeholder = placeholderFor("base_uri", data.base_uri);
+    }
+    if (typeof data.api_key_masked === "string") {
+      byId("api_key").placeholder = placeholderFor("api_key", data.api_key_masked);
+    }
+    if (typeof data.model_id === "string") {
+      byId("model_id").placeholder = placeholderFor("model_id", data.model_id);
+    }
+    if (data.config_file) setText("config-file", data.config_file);
+    if (typeof data.ready === "boolean") {
+      var badge = byId("ready");
+      badge.textContent = data.ready ? "已就绪" : "待配置";
+      badge.className = data.ready ? "badge ready" : "badge";
+    }
+  }
+
+  function setStatus(text, kind) {
+    var el = byId("status");
+    el.textContent = text || "";
+    el.className = kind || "";
+  }
+
+  function resultText(result) {
+    if (!result) return "配置已提交";
+    if (result.structuredContent && typeof result.structuredContent.message === "string") {
+      return result.structuredContent.message;
+    }
+    var content = result.content;
+    if (content && content.length && content[0] && typeof content[0].text === "string") {
+      return content[0].text;
+    }
+    return "配置已提交";
+  }
+
+  function refresh() {
+    return request("tools/call", { name: "read_config_for_panel", arguments: {} })
+      .then(function (result) {
+        var data = result && result.structuredContent;
+        if (!data && result && result.content && result.content.length && result.content[0]) {
+          try { data = JSON.parse(result.content[0].text); } catch (e) { data = null; }
+        }
+        fill(data);
+      });
+  }
+
+  function save() {
+    var args = {};
+    FIELDS.forEach(function (field) {
+      var value = byId(field).value.trim();
+      if (value) args[field] = value;
+    });
+    if (!Object.keys(args).length) {
+      setStatus("请至少填写一项后再保存", "err");
+      return;
+    }
+    var button = byId("save");
+    button.disabled = true;
+    setStatus("正在保存…", "");
+    request("tools/call", { name: "save_config_from_panel", arguments: args })
+      .then(function (result) {
+        var data = result && result.structuredContent;
+        var ok = !(result && result.isError === true) && (!data || data.ok !== false);
+        setStatus(resultText(result), ok ? "ok" : "err");
+        if (ok) {
+          FIELDS.forEach(function (field) { byId(field).value = ""; });
+        }
+        return refresh();
+      })
+      .catch(function (error) {
+        setStatus("保存失败：" + (error && error.message ? error.message : "宿主未应答"), "err");
+      })
+      .then(function () { button.disabled = false; });
+  }
+
+  window.addEventListener("message", function (event) {
+    var msg = event.data;
+    if (!msg || msg.jsonrpc !== "2.0") return;
+    if (msg.id && pending.has(msg.id)) {
+      var entry = pending.get(msg.id);
+      pending.delete(msg.id);
+      if (msg.error) entry.reject(msg.error); else entry.resolve(msg.result);
+      return;
+    }
+    if (msg.method === "ui/notifications/host-context-changed") {
+      applyHostContext((msg.params && msg.params.hostContext) || msg.params);
+      return;
+    }
+    if (msg.method === "ui/notifications/tool-input" ||
+        msg.method === "ui/notifications/tool-input-partial" ||
+        msg.method === "ui/notifications/tool-result") {
+      var params = msg.params || {};
+      fill(params.structuredContent || params.arguments);
+      return;
+    }
+    if (msg.method === "ui/notifications/tool-cancelled") {
+      setStatus("调用已取消", "err");
+    }
+  });
+
+  byId("save").addEventListener("click", save);
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && FIELDS.indexOf((event.target && event.target.id) || "") !== -1) {
+      event.preventDefault();
+      save();
+    }
+  });
+
+  if (!IN_APP) {
+    // 本地直接打开 HTML 预览时没有宿主，不发请求，保留示例占位符即可。
+    return;
+  }
+
+  // 当前值刷新不依赖握手：宿主可能不支持 ui/initialize，或只推送 tool-result，
+  // 这类情况下表单与 tools/call 必须照常可用。首次读取失败时静默，避免误报错误。
+  refresh().catch(function () {});
+
+  // 握手仅用于主题与能力协商；超时后沿用 prefers-color-scheme，不阻断界面。
+  request("ui/initialize", {
+    protocolVersion: "2025-11-21",
+    capabilities: {},
+    appInfo: { name: "mskit-seedream-config", version: "1.0.0" }
+  }, 1500).then(function (result) {
+    applyHostContext((result && (result.hostContext || result.context)) || result);
+    notify("ui/notifications/initialized", {});
+  }).catch(function () { /* 沿用 CSS 自带的明暗主题即可 */ });
+
+  // 宿主可能稍后才把 tool-input / tool-result 推来，兜底再读一次当前值。
+  window.setTimeout(function () {
+    refresh().catch(function () {});
+  }, 1200);
+})();
+</script>
+</body>
+</html>

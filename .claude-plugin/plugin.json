@@ -1,34 +1,14 @@
 {
   "name": "mskit-seedream",
-  "description": "Seedream 图像生成插件：内置 MCP 服务器提供文生图、图生图、多图融合、组图生成、图层拆分、图片浏览与模型能力查询工具，并附带 mskit-seedream-image-generation 技能。",
+  "description": "Seedream 图像生成插件：内置基于 FastMCP 4 的 MCP 服务器，提供文生图、图生图、多图融合、组图生成、图层拆分、图片浏览、模型能力查询，以及对话内嵌配置界面（MCP App），并附带 mskit-seedream-image-generation 技能。",
   "author": {
     "name": "MS&Kit",
     "url": "https://github.com/claude-plugins-mskit/claude-plugins-mskit-seedream"
   },
-  "version": "4.3.2",
+  "version": "4.4.0",
+  "icon": "./assets/icon.jpg",
   "repository": "https://github.com/claude-plugins-mskit/claude-plugins-mskit-seedream",
+  "license": "MIT",
   "keywords": ["seedream", "image-generation", "volcengine", "ark", "mcp"],
-  "userConfig": {
-    "base_url": {
-      "type": "string",
-      "title": "请求地址",
-      "description": "Seedream API 端点（ARK_BASE_URL），必填，例如 https://ark.cn-beijing.volces.com/api/v3。",
-      "sensitive": false,
-      "required": true
-    },
-    "ark_api_key": {
-      "type": "string",
-      "title": "火山方舟 API Key",
-      "description": "调用 Seedream 接口所需的 ARK_API_KEY，必填，明文存于插件配置。也可安装后在会话中调用 configure 工具写入 ~/.seedream/.env。",
-      "sensitive": false,
-      "required": true
-    },
-    "model": {
-      "type": "string",
-      "title": "图像模型",
-      "description": "Seedream 模型 ID（SEEDREAM_MODEL_ID），必填，自由填写版本化 ID，例如 doubao-seedream-5-0-pro-260628。",
-      "sensitive": false,
-      "required": true
-    }
-  }
+  "skills": ["./skills/"]
 }

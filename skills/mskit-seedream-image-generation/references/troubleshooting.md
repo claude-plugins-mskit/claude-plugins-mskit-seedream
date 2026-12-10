@@ -44,4 +44,4 @@
 - `get_model_info` 工具：当前配置模型的能力快照（档位、像素区间、参考图上限、参数开关）
 - `seedream://server/info`：服务器版本、当前模型、默认尺寸、自动保存开关
 - `seedream://models/info`：全部模型别名与能力声明（档位、像素区间、参考图上限、能力开关）
-- 日志文件：`<数据根目录>/.seedream/logs/seedream_mcp.log`（固定落用户主目录，可用 `SEEDREAM_DATA_ROOT` 高级覆盖，不跟随 MCP Roots 或进程启动目录），默认按 5MB 轮转、保留 7 天（`SEEDREAM_LOG_ROTATION_SIZE` 与 `SEEDREAM_LOG_RETENTION_DAYS` 配置），错误日志含完整堆栈
+- 日志文件：`<数据根目录>/.mskit/logs/mskit-mcp-seedream.log`（固定落用户主目录，可用 `SEEDREAM_DATA_ROOT` 高级覆盖，不跟随 MCP Roots 或进程启动目录），默认按 5MB 轮转、保留 7 天（`SEEDREAM_LOG_ROTATION_SIZE` 与 `SEEDREAM_LOG_RETENTION_DAYS` 配置），错误日志含完整堆栈

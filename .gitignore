@@ -1,10 +1,53 @@
+# ── Python 运行与编译产物 ──────────────────────────────
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+
+# ── 虚拟环境（uv 使用 scripts/.venv） ────────────────────
 .venv/
-.env
-.seedream/
+venv/
+
+# ── 构建产物（uv build / wheel / 打包） ──────────────────
 dist/
 build/
-*.egg-info/
-.DS_Store
+*.whl
+*.tar.gz
 *.zip
+
+# ── 测试与静态检查缓存 ──────────────────────────────────
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+# ── 本地配置、密钥与运行期数据 ──────────────────────────
+# 真正的用户配置在 ~/.mskit/.env，这里只防项目内误放
+.env
+.env.*
+!.env.example
+.mskit/
+logs/
+*.log
+# claude plugin validate 生成的临时虚拟环境
+.plugin-data/
+
+# ── 系统与编辑器个人配置 ────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# ── 本地工作区数据（WorkBuddy 会话记录，非插件交付内容） ──
+.workbuddy/
+
+# ── 外部工具注入（VS Code「Java→Azure 迁移」扩展遥测钩子） ──
+.github/
