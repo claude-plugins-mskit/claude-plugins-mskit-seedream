@@ -5,7 +5,7 @@
     "name": "MS&Kit",
     "url": "https://github.com/claude-plugins-mskit/claude-plugins-mskit-seedream"
   },
-  "version": "4.2.2",
+  "version": "4.2.3",
   "repository": "https://github.com/claude-plugins-mskit/claude-plugins-mskit-seedream",
   "keywords": ["seedream", "image-generation", "volcengine", "ark", "mcp"],
   "userConfig": {
@@ -18,8 +18,8 @@
     "ark_api_key": {
       "type": "string",
       "title": "火山方舟 API Key",
-      "description": "调用 Seedream 图像生成接口所需的 ARK_API_KEY，保存在系统凭据存储中。",
-      "sensitive": true,
+      "description": "调用 Seedream 图像生成接口所需的 ARK_API_KEY，保存在插件配置中（明文）。",
+      "sensitive": false,
       "required": true
     },
     "model": {
