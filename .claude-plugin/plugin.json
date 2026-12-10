@@ -5,7 +5,7 @@
     "name": "MS&Kit",
     "url": "https://github.com/claude-plugins-mskit/claude-plugins-mskit-seedream"
   },
-  "version": "4.2.3",
+  "version": "4.3.0",
   "repository": "https://github.com/claude-plugins-mskit/claude-plugins-mskit-seedream",
   "keywords": ["seedream", "image-generation", "volcengine", "ark", "mcp"],
   "userConfig": {
@@ -13,20 +13,22 @@
       "type": "string",
       "title": "请求地址",
       "description": "Seedream API 端点（ARK_BASE_URL），默认火山方舟北京节点；留空使用默认值。",
-      "default": "https://ark.cn-beijing.volces.com/api/v3"
+      "sensitive": false,
+      "required": true
     },
     "ark_api_key": {
       "type": "string",
       "title": "火山方舟 API Key",
-      "description": "调用 Seedream 图像生成接口所需的 ARK_API_KEY，保存在插件配置中（明文）。",
+      "description": "可留空：安装后直接在会话说「我的 API Key 是 xxx」，助手调用 configure 工具写入 ~/.seedream/.env 并立即生效。填写则明文存于插件配置。",
       "sensitive": false,
-      "required": true
+      "required": false
     },
     "model": {
       "type": "string",
       "title": "图像模型",
       "description": "Seedream 模型 ID（SEEDREAM_MODEL_ID），自由填写，一次配置全局生效。留空使用默认值。",
-      "default": "doubao-seedream-5.0"
+      "sensitive": false,
+      "required": true
     }
   }
 }

@@ -23,6 +23,22 @@ _BUILD_WARNINGS = EarlyMessageBuffer()
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ENV_FILE = PROJECT_ROOT / ".env"
 
+# 用户级配置文件目录与文件名：由 configure 工具写入，供插件安装形态下免环境变量配置。
+USER_CONFIG_DIR_NAME = ".seedream"
+USER_ENV_FILE_NAME = ".env"
+
+
+def user_env_path() -> Path | None:
+    """返回用户级配置文件路径，主目录不可解析时返回 None。
+
+    Path.home() 在容器内缺少 HOME 或账号无主目录时会抛 RuntimeError/OSError，
+    此路径属可选增益来源，解析失败不应阻断配置构建。
+    """
+    try:
+        return Path.home() / USER_CONFIG_DIR_NAME / USER_ENV_FILE_NAME
+    except (OSError, RuntimeError):
+        return None
+
 # requestState 密钥环单钥的字节数下限，与 SDK RequestStateSecurity 的密钥强度要求一致。
 _REQUEST_STATE_KEY_MIN_BYTES = 32
 # 密钥环错误消息提示的密钥生成命令，生成一个解码后恰为 32 字节的十六进制密钥。
@@ -217,8 +233,9 @@ def parse_int(value: object) -> int:
 def _read_env_values(env_file: str | None) -> dict[str, str]:
     """读取 .env 文件键值为字典，不写入进程环境变量。
 
-    显式传入 env_file 时只读取该文件；未提供时按项目根 .env 与当前工作目录
-    .env 合并读取，当前工作目录覆盖项目根。
+    显式传入 env_file 时只读取该文件；未提供时按用户级配置文件、项目根 .env 与
+    当前工作目录 .env 依次合并读取，后者覆盖前者。用户级配置文件
+    （``~/.seedream/.env``）优先级最低，进程环境变量与项目内 .env 均可覆盖它。
     """
 
     def _load_single_env_file(path: Path) -> dict[str, str]:
@@ -246,8 +263,18 @@ def _read_env_values(env_file: str | None) -> dict[str, str]:
         return _load_single_env_file(env_path)
 
     merged_values: dict[str, str] = {}
+    user_env_source = user_env_path()
     default_env_path = _prepare_env_path(DEFAULT_ENV_FILE)
     runtime_env_path = _prepare_env_path(".env")
+
+    # 用户级配置文件是最低优先层：缺失或不可读时静默跳过，不阻断其它来源。
+    if user_env_source is not None:
+        try:
+            prepared_user_env_path = _prepare_env_path(user_env_source)
+        except SeedreamConfigError:
+            prepared_user_env_path = None
+        if prepared_user_env_path is not None and prepared_user_env_path.is_file():
+            merged_values.update(_load_single_env_file(prepared_user_env_path))
 
     if default_env_path.is_file():
         merged_values.update(_load_single_env_file(default_env_path))

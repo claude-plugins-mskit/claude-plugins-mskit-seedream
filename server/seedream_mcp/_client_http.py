@@ -166,7 +166,15 @@ class _ClientHTTPMixin:
                 if self._client is None:
                     try:
                         # Bearer 头随客户端创建一次性固化，密钥热轮换接入时须失效 _client 重建。
-                        headers = self._get_headers()
+                        # 未配置密钥时以无认证头创建，保证服务器可先行启动并暴露配置工具；
+                        # 真正的拒绝发生在请求入口，错误文案指向会话内配置路径。
+                        if self.config.api_key:
+                            headers = self._get_headers()
+                        else:
+                            headers = {"Content-Type": "application/json"}
+                            self.logger.warning(
+                                "尚未配置 API Key，HTTP 客户端以无认证头创建；调用接口前需完成配置"
+                            )
 
                         self._client = httpx.AsyncClient(
                             timeout=self._build_http_timeout(),
@@ -575,6 +583,12 @@ class _ClientHTTPMixin:
         失效。每次尝试按 config.api_timeout 记录总时长截止时间，约束响应头就绪与
         读体；超限抛 asyncio.TimeoutError，由 _call_api 的超时重试分支处置。
         """
+        if not self.config.api_key:
+            # 未配置密钥属可自愈状态：错误文案直接指向会话内一句话配置，避免用户
+            # 在环境变量与命令行之间迷路。
+            raise SeedreamConfigError(
+                "尚未配置火山方舟 API Key。请把 API Key 发给助手，用 configure 工具配置即可立即生效。"
+            )
         api_timeout = float(self.config.api_timeout)
         deadline = time.monotonic() + api_timeout
         request = client.build_request("POST", url, content=request_body, timeout=request_timeout)

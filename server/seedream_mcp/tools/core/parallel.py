@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from ...client import SeedreamClient
 from ...request_plan import shared_request_plan_scope
-from ...config import LIFESPAN_KEY_CLIENT, LIFESPAN_KEY_DOWNLOAD_MANAGER
+from ...config import LIFESPAN_KEY_CLIENT, LIFESPAN_KEY_DOWNLOAD_MANAGER, get_active_config
 from ...utils.io.io_download import DownloadManager
 from ._pipeline import (
     PROGRESS_GENERATION_DONE,
@@ -151,8 +151,18 @@ def get_lifespan_resource(
 def _try_get_shared_client(
     ctx: Context[Any, Any] | None,
 ) -> SeedreamClient | None:
-    """从 lifespan 上下文获取共享 SeedreamClient，复用 HTTP 连接池，无则返回 None。"""
-    return get_lifespan_resource(ctx, LIFESPAN_KEY_CLIENT, SeedreamClient)
+    """从 lifespan 上下文获取共享 SeedreamClient，复用 HTTP 连接池，无则返回 None。
+
+    共享客户端的 Bearer 头在创建时固化；活动配置被 configure 工具替换后，旧客户端
+    仍带旧密钥。此处以配置身份比对，不一致即视为不可复用，由调用方按新配置新建，
+    使会话内换密钥/换端点立即生效。
+    """
+    client = get_lifespan_resource(ctx, LIFESPAN_KEY_CLIENT, SeedreamClient)
+    if client is None:
+        return None
+    if client.config is not get_active_config():
+        return None
+    return client
 
 
 def _try_get_shared_download_manager(

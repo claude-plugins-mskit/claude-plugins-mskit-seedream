@@ -1,6 +1,6 @@
 ---
 name: mskit-seedream-image-generation
-description: Seedream 图像生成 MCP 服务器的使用指南，覆盖文生图、图生图、多图融合、组图生成与图层拆分。当用户要求生成图片、画图、改图、换风格、融合多张图、制作连环画或故事书、拆分图层、生成透明背景，或需要调用 text_to_image、image_to_image、multi_image_fusion、sequential_generation、browse_images、get_model_info 工具，确认当前模型能力与尺寸档位，排查 401/402/403/413/429 报错，以及找回已保存的图片时使用本技能。Use when generating or editing images via the Seedream MCP server.
+description: Seedream 图像生成 MCP 服务器的使用指南，覆盖首次配置 API Key、文生图、图生图、多图融合、组图生成与图层拆分。当用户要求生成图片、画图、改图、换风格、融合多张图、制作连环画或故事书、拆分图层、生成透明背景，或说「配置」「填 key」「我的 API Key 是…」要求配置密钥，或需要调用 text_to_image、image_to_image、multi_image_fusion、sequential_generation、browse_images、get_model_info、configure、get_config 工具，确认当前模型能力与尺寸档位，排查 401/402/403/413/429 报错，以及找回已保存的图片时使用本技能。Use when generating or editing images via the Seedream MCP server, or when the user needs to configure the API key in chat.
 ---
 
 # Seedream 图像生成指南
@@ -14,9 +14,23 @@ description: Seedream 图像生成 MCP 服务器的使用指南，覆盖文生�
 - 用户要求拆分图层、生成透明背景素材
 - 用户询问当前模型与能力，或要找回之前生成的图片
 
+## 首次使用：一句话完成配置
+
+用户第一次生成图片、说到「配置」「填 key」「我的 API Key 是 …」，或生成时报密钥缺失/无效时，**不要让用户去改环境变量、改配置文件或敲命令行**，按下面做：
+
+1. 请用户把火山方舟 API Key 发来（火山方舟控制台 → API Key 管理）。用户已在对话里给出则直接用，不要重复索要。
+2. 调用 `configure` 工具，`api_key` 传用户给的原值；`base_url`、`model` 用户没提就省略（默认 `https://ark.cn-beijing.volces.com/api/v3`、`doubao-seedream-5.0`）。
+3. 工具返回「配置已保存并立即生效」后直接继续生成，**无需重启、无需重连**。密钥落在 `~/.seedream/.env`，下次启动自动读取。
+
+其他约定：
+
+- 配置好之后，用户问「配好了吗」「当前用的什么模型」时调用 `get_config` 查看，密钥以掩码返回，不要复述明文。
+- 用户要换 key、换模型、换端点，同样调用 `configure` 覆盖即可，已保存的其它字段会保留。
+- 不要向用户解释 `ARK_API_KEY` 环境变量、`~/.seedream/.env` 的内部层级优先级，除非用户明确问。
+
 ## 环境与前置
 
-- 本 skill 假定客户端已连接 Seedream MCP 服务器并完成鉴权配置
+- 本 skill 假定客户端已连接 Seedream MCP 服务器；未配置密钥时服务器仍可启动，`configure` 与 `get_config` 可用
 - 生效模型由服务器配置决定，单次调用不可切换
 - 不确定当前配置时，先调用 `get_model_info` 查询当前模型的能力快照，或读资源 `seedream://server/info` 确认默认尺寸与自动保存开关
 
@@ -30,6 +44,8 @@ description: Seedream 图像生成 MCP 服务器的使用指南，覆盖文生�
 | `sequential_generation` | 一次生成一组连贯组图   | `prompt`                               | 组图需当前模型支持               |
 | `browse_images`         | 浏览已保存图片         | 无（全部可选）                         | 只读，不访问网络                 |
 | `get_model_info`        | 查询当前模型能力       | 无                                     | 只读，不访问网络                 |
+| `configure`             | 保存 API Key 并立即生效 | `api_key`                             | 写本地配置，无需重启             |
+| `get_config`            | 查看当前配置           | 无                                     | 只读，密钥以掩码返回             |
 
 ## 模型差异
 

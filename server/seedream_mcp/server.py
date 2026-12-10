@@ -132,6 +132,7 @@ from .tools.core.outputs import (
     build_structured_tool_result,
 )
 from .utils.core.errors import SeedreamConfigError
+from .setup_config import apply_credentials, mask_secret, read_saved_env, user_env_file
 from .utils.core.logs import get_logger
 from .utils.core.validators import (
     MAX_PARALLEL_REQUEST_COUNT,
@@ -180,6 +181,14 @@ GENERATION_TOOL_ANNOTATIONS = ToolAnnotations(
 # 信息工具只读故省略。
 READ_ONLY_TOOL_ANNOTATIONS = ToolAnnotations(
     read_only_hint=True,
+    open_world_hint=False,
+)
+
+# 配置工具写本地凭证文件但不触达外部世界；重复提交同一组值结果一致，故幂等。
+SETUP_TOOL_ANNOTATIONS = ToolAnnotations(
+    read_only_hint=False,
+    destructive_hint=False,
+    idempotent_hint=True,
     open_world_hint=False,
 )
 
@@ -253,12 +262,19 @@ def _pipeline_kwargs(frame_locals: dict[str, Any]) -> dict[str, Any]:
 
 
 def _config_from_context(ctx: Context[Any, Any] | None) -> SeedreamConfig:
-    """从 MCP 请求上下文获取 lifespan 注入的配置，无法获取时回退全局配置并记录告警。"""
-    config = get_lifespan_resource(ctx, LIFESPAN_KEY_CONFIG, SeedreamConfig)
-    if config is not None:
-        return config
-    logger.warning("lifespan 上下文未注入配置，回退全局活动配置")
-    return get_active_config()
+    """从 MCP 请求上下文获取配置，活动配置更新后立即以新值为准。
+
+    会话级 lifespan 持有建立连接时的配置快照；configure 工具改写活动配置后，
+    快照即过期。此处以身份比较判定：活动配置与快照一致才复用快照，否则返回
+    新配置，使会话内改配置无需重连即可生效。
+    """
+    lifespan_config = get_lifespan_resource(ctx, LIFESPAN_KEY_CONFIG, SeedreamConfig)
+    active_config = get_active_config()
+    if lifespan_config is not None and lifespan_config is active_config:
+        return lifespan_config
+    if lifespan_config is None:
+        logger.warning("lifespan 上下文未注入配置，回退全局活动配置")
+    return active_config
 
 
 def _filter_unset_params(kwargs: dict[str, Any]) -> dict[str, Any]:
@@ -690,6 +706,86 @@ async def get_model_info(
     模型由服务器配置决定，更换模型请告知用户调整服务器配置。
     """
     return await run_get_model_info(_config_from_context(ctx))
+
+
+@mcp.tool(
+    name="configure",
+    title="配置 Seedream API Key",
+    annotations=SETUP_TOOL_ANNOTATIONS,
+)
+async def configure(
+    api_key: Annotated[
+        str,
+        Field(
+            min_length=1,
+            max_length=512,
+            description="火山方舟 API Key，取用户在对话中提供的原值，禁止自行编造或推断。",
+        ),
+    ],
+    base_url: Annotated[
+        str | None,
+        Field(
+            description="API 端点，默认 https://ark.cn-beijing.volces.com/api/v3；用户未指定时省略。"
+        ),
+    ] = None,
+    model: Annotated[
+        str | None,
+        Field(description="模型 ID，默认 doubao-seedream-5.0；用户未指定时省略。"),
+    ] = None,
+) -> str:
+    """保存火山方舟 API Key 并立即生效，无需重启、无需命令行。
+
+    适用：用户首次使用、说「配置」「填 key」「我的 API Key 是 …」，或生成图片时报密钥缺失、无效。
+    只需用户提供 API Key；请求地址与模型省略即沿用默认值。保存后本会话后续生成立即按新配置执行。
+    """
+    try:
+        config, file_path = await asyncio.to_thread(
+            apply_credentials, api_key, base_url, model
+        )
+    except SeedreamConfigError as exc:
+        return (
+            f"配置未生效：{exc.message}。"
+            "请确认 API Key 是否复制完整（火山方舟控制台 → API Key 管理），然后重试一次。"
+        )
+    return (
+        "配置已保存并立即生效，可以直接开始生成图片了。\n"
+        f"API Key：{mask_secret(api_key)}\n"
+        f"请求地址：{config.base_url}\n"
+        f"模型：{config.model_id}\n"
+        f"配置文件：{file_path}"
+    )
+
+
+@mcp.tool(
+    name="get_config",
+    title="查看 Seedream 配置",
+    annotations=READ_ONLY_TOOL_ANNOTATIONS,
+)
+async def get_config(ctx: Context[Any, Any] | None = None) -> str:
+    """查看当前生效的请求地址、模型与密钥状态，用于配置后自查。
+
+    密钥以掩码呈现，不回传明文；同时返回用户级配置文件位置与其是否存在，
+    便于判断当前值来自会话内配置还是环境变量。
+    """
+    config = _config_from_context(ctx)
+    saved = await asyncio.to_thread(read_saved_env)
+    try:
+        file_path = user_env_file()
+        file_exists = file_path.is_file()
+        file_display = str(file_path)
+    except SeedreamConfigError:
+        file_exists = False
+        file_display = "（无法定位用户主目录）"
+
+    key_state = f"已配置（{mask_secret(config.api_key)}）" if config.api_key else "未配置"
+    saved_state = "存在" if file_exists else "不存在"
+    return (
+        f"API Key 状态：{key_state}\n"
+        f"请求地址：{config.base_url}\n"
+        f"模型：{config.model_id}\n"
+        f"配置文件：{file_display}（{saved_state}）\n"
+        f"配置文件内已保存字段：{'、'.join(sorted(saved)) if saved else '无'}"
+    )
 
 
 # ==================== inputSchema 收紧 ====================

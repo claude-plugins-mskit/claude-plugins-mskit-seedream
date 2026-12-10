@@ -281,7 +281,9 @@ class SeedreamConfig:
         stripped = (self.api_key or "").strip()
         object.__setattr__(self, "api_key", stripped)
         if not self.api_key:
-            raise SeedreamConfigError(f"API密钥不能为空{_env_var_suffix('api_key')}")
+            # 未配置密钥时仍允许构建：插件形态下服务器须先启动、工具先可见，
+            # 才能由 configure 工具在会话内补配；接口调用前由请求层给出引导错误。
+            return
         _ensure_field_utf8_encodable(self.api_key, "api_key")
         # 密钥含控制字符、空白或非 ASCII 字符必为无效输入，留到请求期只以头值
         # 非法或编码失败等晦涩错误暴露。
@@ -864,8 +866,9 @@ def _build_config_unlocked_body(
         )
     ).strip()
     if not api_key:
-        raise SeedreamConfigError(
-            "未找到ARK_API_KEY环境变量或配置文件值，也可通过 --api-key 参数提供。"
+        _BUILD_WARNINGS.append(
+            "WARNING",
+            "尚未配置 ARK_API_KEY：服务器以未配置状态启动，生成图片前需先完成密钥配置。",
         )
 
     config_kwargs: dict[str, Any] = {"api_key": api_key}
