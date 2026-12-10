@@ -80,7 +80,7 @@ pip install -e server/seedream_mcp
 
 ## Qoder 加载
 
-Qoder 兼容 Claude Code 插件，仓库只维护 `.claude-plugin/plugin.json` 单清单。打包产物 `mskit-seedream-4.2.1.zip`（内含 `mskit-seedream/` 根目录）可直接用于 Qoder 插件安装，安装后在插件配置中填入请求地址、API Key 与模型即可。
+Qoder 兼容 Claude Code 插件，仓库只维护 `.claude-plugin/plugin.json` 单清单。打包产物 `mskit-seedream-4.2.2.zip`（内含 `mskit-seedream/` 根目录）可直接用于 Qoder 插件安装，安装后在插件配置中填入请求地址、API Key 与模型即可。
 
 插件通道的 MCP 服务器名为 `mskit-mcp-seedream`（工具前缀 `mcp__mskit-mcp-seedream__`）。若改用 Qoder「MCP 连接器」手动配置（例如 `uvx seedream-image-mcp`），请为连接器另取名字，避免与插件通道同名：同名时两路启动会互相挤占，先失败的一路会连名字一起锁住，导致会话里两路都无法连接。
 
