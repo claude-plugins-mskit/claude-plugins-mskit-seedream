@@ -1,7 +1,7 @@
 {
   "name": "mskit-seedream",
   "displayName": "SeedreamKit",
-  "version": "4.2.0",
+  "version": "4.2.1",
   "description": "Seedream 图像生成插件：内置 MCP 服务器提供文生图、图生图、多图融合、组图生成、图层拆分、图片浏览与模型能力查询工具，并附带 mskit-seedream-image-generation 技能。",
   "author": {
     "name": "MS&Kit",
