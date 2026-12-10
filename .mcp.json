@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "mskit-seedream": {
+    "mskit-mcp-seedream": {
       "command": "uv",
       "args": [
         "run",
