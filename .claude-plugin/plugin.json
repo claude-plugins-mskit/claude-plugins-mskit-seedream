@@ -5,7 +5,7 @@
     "name": "MS&Kit",
     "url": "https://github.com/claude-plugins-mskit/claude-plugins-mskit-seedream"
   },
-  "version": "4.3.1",
+  "version": "4.3.2",
   "repository": "https://github.com/claude-plugins-mskit/claude-plugins-mskit-seedream",
   "keywords": ["seedream", "image-generation", "volcengine", "ark", "mcp"],
   "userConfig": {

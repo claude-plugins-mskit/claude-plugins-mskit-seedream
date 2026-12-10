@@ -589,6 +589,14 @@ class _ClientHTTPMixin:
             raise SeedreamConfigError(
                 "尚未配置火山方舟 API Key。请把 API Key 发给助手，用 configure 工具配置即可立即生效。"
             )
+        if not (self.config.base_url or "").strip():
+            raise SeedreamConfigError(
+                "尚未配置请求地址（API 端点）。请把端点地址发给助手，用 configure 工具配置即可立即生效。"
+            )
+        if not (self.config.model_id or "").strip():
+            raise SeedreamConfigError(
+                "尚未配置图像模型。请把模型 ID 发给助手，用 configure 工具配置即可立即生效。"
+            )
         api_timeout = float(self.config.api_timeout)
         deadline = time.monotonic() + api_timeout
         request = client.build_request("POST", url, content=request_body, timeout=request_timeout)

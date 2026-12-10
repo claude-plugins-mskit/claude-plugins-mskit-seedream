@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import MISSING, field, fields
 from pathlib import Path
 from typing import Any, Callable, Mapping
@@ -299,8 +300,18 @@ def _read_env_values(env_file: str | None) -> dict[str, str]:
     return merged_values
 
 
+# 未替换的插件占位符，如 ${user_config.base_url}、${CLAUDE_PLUGIN_DATA}。
+_PLACEHOLDER_PATTERN = re.compile(r"^\$\{[^{}]*\}$")
+
+
 def _value_is_set(value: object) -> bool:
-    """判定取值是否视为已设置，缺失口径单源于 errors.has_message_value。"""
+    """判定取值是否视为已设置，缺失口径单源于 errors.has_message_value。
+
+    插件形态下 userConfig 未填时，``${user_config.xxx}`` 可能原样进入进程环境变量；
+    字面量占位符一律按未设置处理，避免把它当成端点或密钥导致启动即失败。
+    """
+    if isinstance(value, str) and _PLACEHOLDER_PATTERN.match(value.strip()):
+        return False
     return has_message_value(value)
 
 

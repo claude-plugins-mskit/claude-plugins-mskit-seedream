@@ -194,9 +194,11 @@ class SeedreamConfig:
 
     api_key: str
 
-    base_url: str = _env_field("https://ark.cn-beijing.volces.com/api/v3", "ARK_BASE_URL")
+    # 端点与模型不设默认值：三项配置由用户提供，未配置时服务器照常启动、工具可见，
+    # 生成请求前由请求层提示补齐，避免静默使用某档模型导致账号无权限的困惑。
+    base_url: str = _env_field("", "ARK_BASE_URL")
     allow_http_base_url: bool = _env_field(False, "SEEDREAM_ALLOW_HTTP_BASE_URL")
-    model_id: str = _env_field(MODEL_ALIASES["doubao-seedream-5.0"], "SEEDREAM_MODEL_ID")
+    model_id: str = _env_field("", "SEEDREAM_MODEL_ID")
     default_size: str = _env_field("2K", "SEEDREAM_DEFAULT_SIZE")
     default_watermark: bool = _env_field(False, "SEEDREAM_DEFAULT_WATERMARK")
     timeout: int = _env_field(60, "SEEDREAM_TIMEOUT")
@@ -298,6 +300,10 @@ class SeedreamConfig:
         """校验 base_url 的 scheme、主机名、userinfo 与 http 明文豁免。"""
         # RFC 3986 规定 scheme 大小写不敏感，HTTPS:// 等大写形态经 urlparse 取小写后判定。
         invalid_url_message = f"base_url必须是有效的HTTP/HTTPS URL{_env_var_suffix('base_url')}"
+        if not (self.base_url or "").strip():
+            # 未配置端点时同样允许构建：与 api_key 同口径，先让服务器启动、工具可见，
+            # 由 configure 工具在会话内补配；真正拒绝发生在请求入口。
+            return
         try:
             parsed_base_url = urlparse(self.base_url)
         except ValueError as exc:
@@ -345,7 +351,9 @@ class SeedreamConfig:
     def _validate_model_selection(self) -> None:
         """校验 model_id 并展开别名为完整 Model ID。"""
         if not self.model_id or self.model_id.strip() == "":
-            raise SeedreamConfigError(f"model_id不能为空{_env_var_suffix('model_id')}")
+            # 未配置模型时仍允许构建：与 api_key / base_url 同口径，先让工具可见，
+            # 由 configure 工具在会话内补配；请求入口再拒绝并给出引导。
+            return
         _ensure_field_utf8_encodable(self.model_id, "model_id")
         # 展开后统一为小写，下线 token 子串检查随之为大小写不敏感。
         object.__setattr__(self, "model_id", normalize_model_selector(self.model_id))

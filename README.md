@@ -56,9 +56,9 @@ claude --plugin-dir /path/to/claude-plugins-mskit-seedream
 
 ## 配置与环境变量
 
-`userConfig` 之外的调优项可经环境变量覆盖（优先级：CLI > 系统环境变量 > `.env` > 默认值）：
+`userConfig` 之外的调优项可经环境变量覆盖（优先级：CLI > 系统环境变量 > `.env`）：
 
-- `SEEDREAM_MODEL_ID`：模型 ID 或别名（默认 `doubao-seedream-5.0`）
+- `ARK_BASE_URL` / `ARK_API_KEY` / `SEEDREAM_MODEL_ID`：三项核心配置，无默认值，缺失时服务器仍可启动，生成前会提示补齐
 - `SEEDREAM_DEFAULT_SIZE`：默认尺寸（默认 `2K`）
 - `SEEDREAM_DATA_ROOT`：高级覆盖项，默认固定为用户主目录（数据目录为 `<主目录>/.seedream`）
 - `SEEDREAM_LOG_LEVEL`：日志级别（默认 `INFO`）
@@ -94,7 +94,7 @@ pip install -e server/seedream_mcp
 
 ## Qoder 加载
 
-Qoder 兼容 Claude Code 插件，仓库只维护 `.claude-plugin/plugin.json` 单清单。打包产物 `mskit-seedream-4.3.1.zip`（内含 `mskit-seedream/` 根目录）可直接用于 Qoder 插件安装，安装后在插件配置中填入请求地址、API Key 与模型即可。
+Qoder 兼容 Claude Code 插件，仓库只维护 `.claude-plugin/plugin.json` 单清单。打包产物 `mskit-seedream-4.3.2.zip`（内含 `mskit-seedream/` 根目录）可直接用于 Qoder 插件安装，安装后在插件配置中填入请求地址、API Key 与模型即可。
 
 插件通道的 MCP 服务器名为 `mskit-mcp-seedream`（工具前缀 `mcp__mskit-mcp-seedream__`）。若改用 Qoder「MCP 连接器」手动配置（例如 `uvx seedream-image-mcp`），请为连接器另取名字，避免与插件通道同名：同名时两路启动会互相挤占，先失败的一路会连名字一起锁住，导致会话里两路都无法连接。
 
