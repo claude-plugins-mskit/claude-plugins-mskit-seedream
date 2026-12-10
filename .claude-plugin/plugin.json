@@ -26,15 +26,7 @@
     "model": {
       "type": "string",
       "title": "图像模型",
-      "description": "Seedream 模型档位（SEEDREAM_MODEL_ID），一次配置全局生效。",
-      "options": [
-        "doubao-seedream-5.0-pro",
-        "doubao-seedream-5.0",
-        "doubao-seedream-5.0-flash",
-        "doubao-seedream-5.0-lite",
-        "doubao-seedream-4.5",
-        "doubao-seedream-4.0"
-      ],
+      "description": "Seedream 模型 ID（SEEDREAM_MODEL_ID），自由填写，一次配置全局生效。留空使用默认值。",
       "default": "doubao-seedream-5.0"
     }
   }

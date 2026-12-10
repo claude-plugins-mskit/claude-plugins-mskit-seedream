@@ -23,7 +23,7 @@ claude --plugin-dir /path/to/claude-plugins-mskit-seedream
 | :- | :- |
 | 请求地址 | API 端点 `ARK_BASE_URL`，默认 `https://ark.cn-beijing.volces.com/api/v3`（可填至 `/images/generations` 的完整端点，两种写法均可），留空同默认 |
 | 火山方舟 API Key | 必填，`ARK_API_KEY`，敏感值存凭据库 |
-| 图像模型 | 档位选择，默认 `doubao-seedream-5.0` |
+| 图像模型 | 自由填写模型 ID，默认 `doubao-seedream-5.0`；可选 `doubao-seedream-5.0-pro` / `-flash` / `-lite` / `4.5` / `4.0`，留空同默认 |
 
 图片与日志固定保存在用户主目录下的 `.seedream`（如 `C:\Users\<用户名>\.seedream`），无需配置目录。
 
