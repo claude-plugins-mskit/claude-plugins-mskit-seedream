@@ -1,0 +1,90 @@
+# mskit-seedream
+
+Claude Code 插件：内置 [Seedream 图像生成 MCP 服务器](server/seedream_mcp)（文生图 / 图生图 / 多图融合 / 组图生成 / 图层拆分），并附带 `mskit-seedream-image-generation` 技能，让 Claude 在生成、编辑、融合、找回图片时自动调用正确工具与参数。
+
+## 前置要求
+
+- **Claude Code**（支持插件的版本）
+- **[uv](https://docs.astral.sh/uv/)**：MCP 服务器经 `uv run` 启动，首次运行自动创建 Python ≥3.10 环境并安装依赖（venv 缓存在 `${CLAUDE_PLUGIN_DATA}/venv`，插件升级后不必重装）
+- **火山方舟 API Key**：启用插件时填入（`ARK_API_KEY`），保存在系统凭据存储中
+- 可访问火山方舟 API（`ark.cn-beijing.volces.com`）的网络
+
+## 安装
+
+本地目录加载（开发调试）：
+
+```bash
+claude --plugin-dir /path/to/claude-plugins-mskit-seedream
+```
+
+或经 `/plugin` 界面从 marketplace / 本地路径安装后启用。启用时按提示填写：
+
+| 配置项 | 说明 |
+| :- | :- |
+| 请求地址 | API 端点 `ARK_BASE_URL`，默认 `https://ark.cn-beijing.volces.com/api/v3`（可填至 `/images/generations` 的完整端点，两种写法均可），留空同默认 |
+| 火山方舟 API Key | 必填，`ARK_API_KEY`，敏感值存凭据库 |
+| 图像模型 | 档位选择，默认 `doubao-seedream-5.0` |
+
+图片与日志固定保存在用户主目录下的 `.seedream`（如 `C:\Users\<用户名>\.seedream`），无需配置目录。
+
+## 提供的工具
+
+| 工具 | 用途 |
+| :- | :- |
+| `text_to_image` | 文生图 |
+| `image_to_image` | 图生图、换风格、图层拆分、透明背景 |
+| `multi_image_fusion` | 多张参考图融合（2 张起） |
+| `sequential_generation` | 一次生成一组连贯组图（连环画 / 故事书） |
+| `browse_images` | 浏览已保存图片（只读） |
+| `get_model_info` | 查询当前模型能力（只读） |
+
+详细用法、提示词写法与排错见插件技能 `mskit-seedream-image-generation`（位于 `server/seedream_mcp/skills/`，同时经 MCP 资源 `skill://mskit-seedream-image-generation/SKILL.md` 暴露）。
+
+## 配置与环境变量
+
+`userConfig` 之外的调优项可经环境变量覆盖（优先级：CLI > 系统环境变量 > `.env` > 默认值）：
+
+- `SEEDREAM_MODEL_ID`：模型 ID 或别名（默认 `doubao-seedream-5.0`）
+- `SEEDREAM_DEFAULT_SIZE`：默认尺寸（默认 `2K`）
+- `SEEDREAM_DATA_ROOT`：高级覆盖项，默认固定为用户主目录（数据目录为 `<主目录>/.seedream`）
+- `SEEDREAM_LOG_LEVEL`：日志级别（默认 `INFO`）
+- `SEEDREAM_AUTO_SAVE_ENABLED`：自动下载保存开关（默认开启）
+- 其余完整清单见 `seedream_mcp/config.py`
+
+`.env` 文件可放在当前项目目录，支持 `ARK_API_KEY` 与上述 `SEEDREAM_*` 变量（适合多 Key 切换场景）。
+
+## 图片保存
+
+- 生成结果自动下载到 `<用户主目录>/.seedream/images/<日期>/<工具名>/`（如 `C:\Users\<用户名>\.seedream\images`），文件名含提示词词干；日志在 `<用户主目录>/.seedream/logs/`
+- API 返回的图片 URL 仅 24 小时有效，引用历史图片请使用本地保存路径（可经 `browse_images` 找回）
+- 保存目录默认 30 天清理、总量 10GB 上限，重要图片另行归档
+
+## 无 uv 环境
+
+若机器没有 uv，可手工准备环境后在 `.mcp.json` 中把 `command` 改为 `python`、`args` 改为 `["-m", "seedream_mcp"]`，并保证：
+
+```bash
+pip install -e server/seedream_mcp
+```
+
+## 目录结构
+
+```
+├── .claude-plugin/plugin.json     # 插件清单（Claude Code 与 Qoder 通用）
+├── .mcp.json                      # seedream MCP 服务器（stdio，uv 启动）
+├── skills/                        # 插件根技能目录（两个客户端默认扫描）
+└── server/
+    ├── pyproject.toml / uv.lock   # 依赖定义与锁定
+    └── seedream_mcp/              # MCP 服务器包（含 skill:// 资源副本）
+```
+
+## Qoder 加载
+
+Qoder 兼容 Claude Code 插件，仓库只维护 `.claude-plugin/plugin.json` 单清单。打包产物 `mskit-seedream-4.2.0.zip`（内含 `mskit-seedream/` 根目录）可直接用于 Qoder 插件安装，安装后在插件配置中填入请求地址、API Key 与模型即可。
+
+插件通道的 MCP 服务器名为 `mskit-seedream`（工具前缀 `mcp__mskit-seedream__`）。若改用 Qoder「MCP 连接器」手动配置（例如 `uvx seedream-image-mcp`），请为连接器另取名字，避免与插件通道同名：同名时两路启动会互相挤占，先失败的一路会连名字一起锁住，导致会话里两路都无法连接。
+
+## 安全说明
+
+- API Key 只经 `user_config` / 环境变量注入，不写入仓库文件
+- 插件以 stdio 传输运行；如需 HTTP 模式（含 Web 控制台），参见包内 `server/seedream_mcp/transport.py` 与 `cli.py` 的 `--transport streamable-http` 说明

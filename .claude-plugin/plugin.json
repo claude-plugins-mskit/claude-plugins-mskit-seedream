@@ -1,0 +1,41 @@
+{
+  "name": "mskit-seedream",
+  "displayName": "SeedreamKit",
+  "version": "4.2.0",
+  "description": "Seedream 图像生成插件：内置 MCP 服务器提供文生图、图生图、多图融合、组图生成、图层拆分、图片浏览与模型能力查询工具，并附带 mskit-seedream-image-generation 技能。",
+  "author": {
+    "name": "MS&Kit",
+    "url": "https://github.com/claude-plugins-mskit/claude-plugins-mskit-seedream"
+  },
+  "repository": "https://github.com/claude-plugins-mskit/claude-plugins-mskit-seedream",
+  "keywords": ["seedream", "image-generation", "volcengine", "ark", "mcp"],
+  "userConfig": {
+    "base_url": {
+      "type": "string",
+      "title": "请求地址",
+      "description": "Seedream API 端点（ARK_BASE_URL），默认火山方舟北京节点；留空使用默认值。",
+      "default": "https://ark.cn-beijing.volces.com/api/v3"
+    },
+    "ark_api_key": {
+      "type": "string",
+      "title": "火山方舟 API Key",
+      "description": "调用 Seedream 图像生成接口所需的 ARK_API_KEY，保存在系统凭据存储中。",
+      "sensitive": true,
+      "required": true
+    },
+    "model": {
+      "type": "string",
+      "title": "图像模型",
+      "description": "Seedream 模型档位（SEEDREAM_MODEL_ID），一次配置全局生效。",
+      "options": [
+        "doubao-seedream-5.0-pro",
+        "doubao-seedream-5.0",
+        "doubao-seedream-5.0-flash",
+        "doubao-seedream-5.0-lite",
+        "doubao-seedream-4.5",
+        "doubao-seedream-4.0"
+      ],
+      "default": "doubao-seedream-5.0"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "mskit-seedream": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        "${CLAUDE_PLUGIN_ROOT}/server",
+        "python",
+        "-m",
+        "seedream_mcp"
+      ],
+      "env": {
+        "UV_PROJECT_ENVIRONMENT": "${CLAUDE_PLUGIN_DATA}/venv",
+        "PYTHONUTF8": "1",
+        "ARK_BASE_URL": "${user_config.base_url}",
+        "ARK_API_KEY": "${user_config.ark_api_key}",
+        "SEEDREAM_MODEL_ID": "${user_config.model}"
+      }
+    }
+  }
+}
