@@ -2,7 +2,7 @@
   "name": "mskit-seedream",
   "description": "Seedream 图像生成插件：内置基于 FastMCP 4 的 MCP 服务器，提供文生图、图生图、多图融合、组图生成、图层拆分、图片浏览、模型能力查询，以及对话内嵌配置界面（MCP App），并附带 mskit-seedream-image-generation 技能。",
   "author": {
-    "name": "Ms&Kit",
+    "name": "MS&Kit",
     "url": "https://github.com/claude-plugins-mskit/claude-plugins-mskit-seedream"
   },
   "version": "4.4.0",
