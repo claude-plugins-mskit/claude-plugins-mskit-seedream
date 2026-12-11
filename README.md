@@ -172,7 +172,7 @@ pip install -e scripts
 
 ## Qoder 加载
 
-Qoder 兼容 Claude Code 插件，仓库只维护 `.claude-plugin/plugin.json` 单清单。打包产物 `mskit-seedream-4.4.0.zip`（内含 `mskit-seedream/` 根目录）可直接用于 Qoder 插件安装，安装后在会话里或内嵌界面填入请求地址、API Key 与模型即可。
+Qoder 兼容 Claude Code 插件，仓库只维护 `.claude-plugin/plugin.json` 单清单。打包产物 `mskit-seedream-4.4.1.zip`（内含 `mskit-seedream/` 根目录）可直接用于 Qoder 插件安装，安装后在会话里或内嵌界面填入请求地址、API Key 与模型即可。
 
 > `.mcp.json` 已回到规范默认位置，MCP 服务器定义与清单分离；技能目录也回到根目录 `skills/`，由清单 `skills` 字段指到 `./skills/`，兼容客户端无需再临时生成标准布局。`scripts/skills/` 与包内 `skills/` 是同步副本，供 wheel 分发与 `skill://` 资源使用。
 
