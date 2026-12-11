@@ -11,7 +11,7 @@ from typing import Any, TYPE_CHECKING
 from .version import __version__ as __version__  # noqa: F401
 
 __author__ = "TengMMVP"
-__email__ = "tengmmvp@gmail.com"
+__email__ = "muyomuku@outlook.com"
 
 if TYPE_CHECKING:
     from .client import SeedreamClient  # noqa: F401
